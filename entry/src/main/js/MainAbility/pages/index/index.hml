@@ -1,0 +1,23 @@
+<stack class="container">
+    <text class="title">My Locations</text>
+
+    <div class="empty-state" if="{{ locations.length === 0 }}">
+        <text class="empty-text">No locations saved</text>
+        <text class="empty-hint">Tap Add to save a location</text>
+        <input class="btn-add" type="button" value="+ Add Location" onclick="addLocation"></input>
+    </div>
+    <list class="location-list" if="{{ locations.length > 0 }}">
+        <list-item for="{{ locations }}" class="list-item-wrapper">
+            <stack class="location-card">
+                <text class="location-name">{{ $item.name }}</text>
+                <text class="location-coords">{{ $item.latitude }}, {{ $item.longitude }}</text>
+                <text class="distance-value" if="{{!isUpdating}}">{{ $item.distanceText }}</text>
+                <text class="distance-updating" if="{{ isUpdating }}">{{ $item.distanceText }}</text>
+                <input class="btn-delete" type="button" value="x" onclick="deleteLocation({{ $item.id }})"></input>
+            </stack>
+        </list-item>
+    </list>
+    <input class="btn-add-list" type="button" value="+ Add Location" onclick="addLocation"
+           if="{{ locations.length > 0 && locations.length < 10 }}"></input>
+    <text class="limit-message" if="{{ locations.length >= 10 }}">Maximum 10 locations reached</text>
+</stack>

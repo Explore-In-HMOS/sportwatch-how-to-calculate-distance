@@ -1,0 +1,14 @@
+<stack class="container">
+    <div class="content">
+        <text class="title">Add Location</text>
+        <text class="status-text">{{ statusMessage }}</text>
+        <text class="coord-label">Latitude: {{ latitude }}</text>
+        <text class="coord-label">Longitude: {{ longitude }}</text>
+        <input class="name-input" type="text" placeholder="Location Name" value="{{ locationName }}"
+               onchange="updateName"></input>
+        <div class="button-row">
+            <input class="btn-save" type="button" value="Save" onclick="saveLocation"></input>
+            <input class="btn-cancel" type="button" value="Cancel" onclick="cancelAdd"></input>
+        </div>
+    </div>
+</stack>
