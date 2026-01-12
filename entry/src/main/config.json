@@ -1,6 +1,6 @@
 {
   "app": {
-    "bundleName": "com.hmosdemos.distancecalculator",
+    "bundleName": "com.hmosdemos.lite_wearable.how_to_calculate_distance",
     "vendor": "hmosdemos",
     "version": {
       "code": 1000000,

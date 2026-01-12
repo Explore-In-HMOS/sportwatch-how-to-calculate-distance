@@ -1,6 +1,6 @@
 import Storage from '@system.storage';
 import Geolocation from '@system.geolocation';
-import Router from '@system.router';
+import Router from '@ohos.router';
 
 export default {
     data: {
@@ -13,7 +13,7 @@ export default {
     },
 
     onInit() {
-        var that = this
+        let that = this
 
         //Load nextId from storage
         Storage.get({
@@ -28,12 +28,12 @@ export default {
             fail: function () {
                 //Fetch default if nextId load fails
                 that.fetchLocation()
-            },
+            }
         })
     },
 
     fetchLocation() {
-        var that = this
+        let that = this
 
         Geolocation.getLocation({
             success: function (data) {
@@ -41,12 +41,12 @@ export default {
                 that.longitude = data.longitude
                 that.hasCoordinates = true
                 that.statusMessage = 'Location acquired!'
-                that.locationName = 'Location ' + that.nextId
+                that.locationName = `Location ${that.nextId}`
             },
             fail: function () {
                 that.statusMessage = 'Failed to get location'
                 console.error('Geolocation failed.')
-            },
+            }
         })
     },
 
@@ -61,18 +61,18 @@ export default {
             return
         }
 
-        var that = this
-        var id = that.nextId
-        var key = 'loc_' + id
-        var name = that.locationName || ('Location ' + id)
-        var data = name + '|' + that.latitude + '|' + that.longitude
+        let that = this
+        let id = that.nextId
+        let key = `loc_${id}`
+        let name = that.locationName || (`Location ${id}`)
+        let data = `${name}|${that.latitude}|${that.longitude}`
 
         //Location count limit check (max 10 locations)
         Storage.get({
             key: 'locationKeys',
             success: function (existingKeys) {
                 if (existingKeys) {
-                    var keyCount = existingKeys.split(',').length
+                    let keyCount = existingKeys.split(',').length
                     if (keyCount >= 10) {
                         that.statusMessage = 'Maximum 10 locations allowed'
                         return
@@ -94,8 +94,7 @@ export default {
             key: key,
             value: data,
             success: function() {
-                console.info('Saved location: ' + key)
-                var newKeys = existingKeys ? existingKeys + ',' + key : key
+                let newKeys = existingKeys ? `${existingKeys},${key}` : key
 
                 Storage.set({
                     key: 'locationKeys',
@@ -109,7 +108,7 @@ export default {
                                 Router.replace({ uri: 'pages/index/index' })
                             }
                         })
-                    },
+                    }
                 })
             },
             fail: function(data, code){

@@ -1,4 +1,4 @@
-import Router from '@system.router';
+import Router from '@ohos.router';
 import Storage from '@system.storage';
 import Geolocation from '@system.geolocation';
 import { calculateDistance, formatDistance } from '../../common/distance';
@@ -10,7 +10,7 @@ export default {
         currentLongitude: null,
         nextId: 1,
         updateInterval: null,
-        isUpdating: false,
+        isUpdating: false
     },
 
     onInit() {
@@ -18,10 +18,9 @@ export default {
         this.loadFromStorage()
 
         // Update distances every 10 seconds
-        var that = this
-        this.updateInterval = setInterval(function() {
-            if (that.locations.length > 0) {
-                that.updateDistances()
+        this.updateInterval = setInterval(() => {
+            if (this.locations.length > 0) {
+                this.updateDistances()
             }
         }, 10000) // In milliseconds
     },
@@ -33,194 +32,144 @@ export default {
         }
     },
 
+    async loadFromStorage() {
+        this.locations = []
+
+        const keyList = await this.getStorageValue('locationKeys')
+        if(!keyList) {
+            return
+        }
+
+        const keys = keyList.split(',').filter(Boolean)
+        const loaded = await Promise.all(keys.map((locationKey) =>this.loadLocation(locationKey)))
+
+        this.locations = loaded.filter(Boolean)
+        if(this.locations.length > 0) {
+            this.updateDistances()
+        }
+
+        const nextId = await this.getStorageValue('nextId')
+        if(nextId) {
+            this.nextId = Number(nextId)
+        }
+    },
+
+    getStorageValue(key) {
+        return new Promise((resolve) => {
+            Storage.get({
+                key: key,
+                success: (data) => resolve(data),
+                fail: ()=> resolve(null)
+            })
+        })
+    },
+
+    loadLocation(locationKey) {
+        return new Promise((resolve) => {
+            Storage.get({
+                key: locationKey,
+                success: (locationData) => {
+                    try {
+                        const parts = locationData.split('|')
+                        const idNum = Number(locationKey.substring(4))
+
+                        resolve({
+                            id: idNum,
+                            name: parts[0],
+                            latitude: Number(parts[1]),
+                            longitude: Number(parts[2]),
+                            distance: null,
+                            distanceText: '--'
+                        })
+                    } catch (e) {
+                        console.error('Error in loadLocation')
+                        resolve(null)
+                    }
+                },
+                fail: () => {
+                    console.error('Failed to Load')
+                    resolve(null)
+                }
+            })
+        })
+    },
+
     onShow() {
         //Reload from storage on page show
         this.loadFromStorage()
     },
 
     addLocation() {
-        Router.replace({ uri: 'pages/addLocation/addLocation' })
-    },
-
-    loadFromStorage() {
-        var that = this
-        that.locations = []
-        var loaded = []
-        var count = 0
-        var keys = []
-
-        //Load function for outer scope
-        function loadOne(locationKey) {
-            Storage.get({
-                key: locationKey,
-                success: function (locationData) {
-                    try {
-                        // Parsing this structure: 'name|lat|lng'
-                        var parts = locationData.split('|')
-
-                        // Extract id from key: 'loc_1' -> '1'
-                        var idStr = locationKey.substring(4)
-                        var idNum = idStr - 0
-
-                        var location = {
-                            id: idNum,
-                            name: parts[0],
-                            latitude: parts[1] - 0, // '- 0' is to convert it to num
-                            longitude: parts[2] - 0, // '- 0' is to convert it to num
-                            distance: null,
-                            distanceText: '--'
-                        }
-
-                        loaded.push(location)
-                        count++
-
-                        if (count === keys.length) {
-                            that.locations = loaded
-                            if (loaded.length > 0) {
-                                that.updateDistances()
-                            }
-                        }
-                    } catch (e) {
-                        console.error('Error in loadOne: ' + e)
-                    }
-                },
-                fail: function () {
-                    console.error('Failed to load: ' + locationKey)
-                    count++
-                    if (count === keys.length) {
-                        that.locations = loaded
-                    }
-                }
-            })
-        }
-
-        // Load location keys
-        Storage.get({
-            key: 'locationKeys',
-            success: function (data) {
-                if (!data || data === '') {
-                    return
-                }
-
-                keys = data.split(',')
-
-                var idx = 0
-                for (idx = 0; idx < keys.length; idx++) {
-                    loadOne(keys[idx])
-                }
-            },
-            fail: function () {
-                console.info('No locations stored')
-            }
-        })
-
-        // Load next id
-        Storage.get({
-            key: 'nextId',
-            success: function (data) {
-                if (data) {
-                    that.nextId = data - 0
-                }
-            }
+        Router.replace({
+            uri: 'pages/addLocation/addLocation'
         })
     },
 
     updateDistances() {
-        var that = this
-        that.isUpdating = true
-        console.info('Update distances called')
+        //Trigger animation
+        this.isUpdating = true
 
         Geolocation.getLocation({
-            success: function(data){
-                that.currentLatitude = data.latitude
-                that.currentLongitude = data.longitude
+            success: (data) => {
+                this.currentLatitude = data.latitude
+                this.currentLongitude = data.longitude
 
-                console.info('-----')
-                console.info(data)
-                console.info('-----')
-
-                var updatedLocations = []
-                var i = 0
-                for (i = 0; i < that.locations.length; i++) {
-                    var loc = that.locations[i]
-                    var distance = calculateDistance(
-                        that.currentLatitude,
-                        that.currentLongitude,
+                const updatedLocations = this.locations.map((loc) => {
+                    const distance = calculateDistance(
+                        this.currentLatitude,
+                        this.currentLongitude,
                         loc.latitude,
-                        loc.longitude,
+                        loc.longitude
                     )
-                    var formattedDistance = formatDistance(distance)
-
-                    updatedLocations.push({
+                    return {
                         id: loc.id,
                         name: loc.name,
                         latitude: loc.latitude,
                         longitude: loc.longitude,
                         distance: distance,
-                        distanceText: formattedDistance
-                    })
-                }
-
+                        distanceText: formatDistance(distance)
+                    }
+                })
+                
                 // Sort by distance
-                updatedLocations.sort(function(a,b){return a.distance - b.distance})
-                that.locations = updatedLocations
+                updatedLocations.sort((a,b) => a.distance - b.distance)
+                
+                // Update local display
+                this.locations = updatedLocations
+                
                 console.info('Distances updated')
-
-                setTimeout(function(){
-                    that.isUpdating = false
+                
+                // Reset animation after completed
+                setTimeout(() => {
+                    this.isUpdating =false
                 }, 600)
             },
-            fail: function(data, code){
+            fail: () => {
                 console.error('Geolocation failed')
-                console.error(data)
-                console.error(code)
-                that.isUpdating = false
+                this.isUpdating = false
             }
         })
     },
-
-    deleteLocation(id){
-        var that= this
-        var key = 'loc_' + id
-
-        Storage.delete({
-            key:key,
-            success: function(){
-                console.info('Deleted: ' + key)
-
-                // Update the keys
-                Storage.get({
-                    key: 'locationKeys',
-                    success: function(data){
-                        var keys = data.split(',')
-                        var newKeys = []
-
-                        var i = 0
-                        for (i = 0; i < keys.length; i++) {
-                            if(keys[i] !== key){
-                                newKeys.push(keys[i])
-                            }
-                        }
-
-                        var newKeysString = newKeys.join(',')
-
-                        Storage.set({
-                            key: 'locationKeys',
-                            value: newKeysString,
-                            success: function(){
-                                var newLocations = []
-                                var i = 0
-                                for (i = 0; i < that.locations.length; i++) {
-                                    if(that.locations[i].id !== id){
-                                        newLocations.push(that.locations[i])
-                                    }
-                                }
-                                that.locations = newLocations
-                            }
-                        })
-                    }
-                })
-            }
+    
+    async deleteLocation(id){
+        const key = `loc${id}`
+        
+        await new Promise((resolve) => {
+            Storage.delete({ key:key, success: resolve, fail: resolve})
         })
+        console.info('Deleted location')
+        
+        const keysValue = await this.getStorageValue('locationsKeys')
+        if(!keysValue) {
+            this.locations = this.locations.filter((loc) => loc.id !== id)
+            return
+        }
+        
+        const updatedKeys = keysValue.split(',').filter((entry) => entry !== key)
+        await new Promise((resolve) => {
+            Storage.set({ key:'locationKeys', value: updatedKeys.join(','), success: resolve, fail: resolve})
+        })
+        
+        this.locations = this.locations.filter((loc) => loc.id !== id)
     }
 }
