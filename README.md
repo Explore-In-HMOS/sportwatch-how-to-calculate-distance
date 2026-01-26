@@ -6,10 +6,10 @@ This example shows how to implement a locations list and calculate their distanc
 
 # Preview
 
-<div style="display:flex;flex-wrap:wrap;gap:10px;justify-content:center;">
-  <div style="width: 25%;"> <img src="screenshots/1_lite.gif"/></div>
-  <div style="width: 25%;"> <img src="screenshots/2_lite.png"/></div>
-  <div style="width: 25%;"> <img src="screenshots/3_lite.png"/></div>
+<div >
+  <img src="screenshots/1_lite.gif" width="25%"/>
+  <img src="screenshots/2_lite.png" width="25%"/>
+  <img src="screenshots/3_lite.png" width="25%"/>
 </div>
 
 
