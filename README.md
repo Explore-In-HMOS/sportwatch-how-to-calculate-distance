@@ -2,7 +2,7 @@
 
 # How to Implement a Distance Calculator Based On Gps Coordinates
 
-This example shows how to implement a locations list and calculate their distances periodically on lite wearable devices.
+This example shows how to implement a locations list and calculate their distances periodically on SportWatch devices.
 
 # Preview
 
@@ -23,9 +23,9 @@ This example shows how to implement a locations list and calculate their distanc
 
 ## Stack
 
-- **Platform:** Huawei LiteOS (Lite Wearable)
+- **Platform:** Huawei LiteOS (SportWatch)
 - **Language:** Javascript
-- **Framework:** Huawei Lite Wearable JS Framework
+- **Framework:** Huawei SportWatch JS Framework
 - **SDK Version:** 5.0.0(12) - 5.1.0(18)
 - **APIs Used:**
   - `@system.geolocation` - GPS location tracking
